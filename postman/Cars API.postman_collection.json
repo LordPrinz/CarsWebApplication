@@ -1,5 +1,6 @@
 {
   "info": {
+    "_postman_id": "aeac9893-3b1d-4019-8f08-8301b2464354",
     "name": "Cars API",
     "description": "Laboratorium 2 - Mediator, CRUD i walidacja danych. Uruchom wszystkie żądania po kolei (Run collection): POST zapisuje id nowego samochodu w zmiennej {{carId}}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
