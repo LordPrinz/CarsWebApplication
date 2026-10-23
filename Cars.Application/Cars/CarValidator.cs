@@ -30,7 +30,7 @@ public class CarValidator : AbstractValidator<Car>
         RuleFor(x => x.BodyType)
             .IsInEnum().WithMessage("Body type has an invalid value.");
 
-        // Porównanie w UTC - data z dowolną strefą czasową jest oceniana poprawnie.
+        // Porównanie w UTC, żeby data z dowolną strefą czasową była oceniana poprawnie.
         RuleFor(x => x.ProductionDate)
             .NotEmpty().WithMessage("Production date is required.")
             .Must(date => date.ToUniversalTime() <= DateTime.UtcNow)

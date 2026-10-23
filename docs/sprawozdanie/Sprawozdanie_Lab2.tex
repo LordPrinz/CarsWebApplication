@@ -36,7 +36,7 @@
 \captionsetup{font=small,labelfont={bf,color=PSblue},skip=4pt}
 
 \newcommand{\pole}[1]{\textit{#1}}
-\newcommand{\zadanie}{Laboratorium 2 -- Mediator, CRUD i walidacja danych}
+\newcommand{\zadanie}{Laboratorium 2: Mediator, CRUD i walidacja danych}
 \newcommand{\punkty}{}
 \newcommand{\skladsekcji}{Oskar Płaziński}
 
@@ -90,37 +90,35 @@ Liczba punktów & \punkty \\
 {\small\color{PSgray}\textit{Krótko opisz, co zostało wykonane w ramach zadania. Wskaż najważniejsze elementy rozwiązania i uzyskany rezultat.}}
 
 \begin{tcolorbox}[colback=gray!2,colframe=gray!25,boxrule=0.5pt,arc=1mm,breakable]
-Aplikacja \texttt{CarsWebApplication} (ASP.NET Core, .NET 10, EF Core + SQLite) została
-zrefaktoryzowana tak, aby kontroler \texttt{CarsController} nie korzystał bezpośrednio
-z \texttt{DataContext}. Każda operacja CRUD jest teraz osobnym przypadkiem użycia
-w warstwie \texttt{Cars.Application}, wywoływanym przez mediator (\textbf{MediatR}).
+Zrefaktoryzowałem aplikację \texttt{CarsWebApplication} (ASP.NET Core, .NET 10, EF Core, SQLite).
+Kontroler \texttt{CarsController} nie korzysta już z \texttt{DataContext}. Operacje CRUD
+przeniosłem do warstwy \texttt{Cars.Application} i wywołuję je przez bibliotekę MediatR.
 
-\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-  \item \textbf{Zadanie 1 -- mediator.} W katalogu \texttt{Cars.Application/Cars} utworzono klasy
-        \texttt{GetCarList}, \texttt{Details} (Query) oraz \texttt{Create}, \texttt{Edit},
-        \texttt{Delete} (Command) -- każda z własnym \texttt{Handler}. Kontroler dziedziczy
-        po \texttt{BaseApiController} i jedynie wysyła żądania przez \texttt{ISender.Send()}.
-  \item \textbf{Zadanie 2 -- pełny CRUD.} Endpointy \texttt{GET /api/cars},
-        \texttt{GET/PUT/DELETE /api/cars/\{id\}} oraz \texttt{POST /api/cars}.
-  \item \textbf{Zadanie 3 -- walidacja.} Reguły zapisano w \texttt{CarValidator}
-        (\textbf{FluentValidation}), a walidatory komend \texttt{Create}/\texttt{Edit} są
-        uruchamiane automatycznie przez \texttt{ValidationBehavior} -- krok pipeline'u MediatR
-        wykonywany \emph{przed} handlerem.
-  \item \textbf{Zadanie 4 -- obsługa błędów.} Globalny \texttt{ExceptionHandler} mapuje
-        \texttt{ValidationException} na \texttt{400 Bad Request}, a \texttt{NotFoundException}
-        na \texttt{404 Not Found}; odpowiedzi mają ujednolicony format \emph{ProblemDetails}.
-  \item \textbf{Zadanie 5 -- testy.} Kolekcja \texttt{Cars API} (Postman, folder \texttt{Cars})
-        zawiera 10 żądań z automatycznymi asercjami; uruchomiona w Newmanie -- \textbf{22/22 testy zaliczone}.
-\end{itemize}
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item W katalogu \texttt{Cars.Application/Cars} są klasy \texttt{GetCarList} i \texttt{Details}
+        (zapytania) oraz \texttt{Create}, \texttt{Edit} i \texttt{Delete} (polecenia). Każda ma
+        własny handler. Kontroler dziedziczy po \texttt{BaseApiController} i tylko wysyła
+        żądania metodą \texttt{ISender.Send()}.
+  \item Aplikacja obsługuje \texttt{GET /api/cars}, \texttt{GET /api/cars/\{id\}},
+        \texttt{POST /api/cars}, \texttt{PUT /api/cars/\{id\}} i \texttt{DELETE /api/cars/\{id\}}.
+  \item Reguły walidacji są w klasie \texttt{CarValidator} (FluentValidation). Walidatory poleceń
+        \texttt{Create} i \texttt{Edit} uruchamia \texttt{ValidationBehavior}, czyli krok
+        pipeline'u MediatR wykonywany przed handlerem.
+  \item \texttt{ExceptionHandler} zamienia \texttt{ValidationException} na odpowiedź
+        \texttt{400 Bad Request}, a \texttt{NotFoundException} na \texttt{404 Not Found}.
+        Obie odpowiedzi mają format ProblemDetails.
+  \item Kolekcja \texttt{Cars API} w Postmanie ma folder \texttt{Cars} z 10 żądaniami i testami.
+        Po uruchomieniu w Newmanie przeszły wszystkie 22 asercje.
+\end{enumerate}
 
-\textbf{Ulepszenia ponad wymagania:} pola \texttt{FuelType} i \texttt{BodyType} zamieniono na
-enumy (zgodnie z przykładowym body \texttt{"fuelType": 1}) -- API przyjmuje liczbę lub nazwę,
-a zwraca czytelną nazwę, przy czym w bazie zapisywany jest tekst, więc schemat i dane nie
-wymagały migracji; dodatkowe reguły (maks. długość marki/modelu, poprawna wartość enuma);
-wyłączenie niejawnego \texttt{[Required]}, aby wszystkie błędy pól pochodziły z FluentValidation;
-przekazywanie \texttt{CancellationToken} do bazy; \texttt{AsNoTracking()} dla zapytań;
-sortowanie listy; atrybuty \texttt{ProducesResponseType} dla Swaggera; usunięcie pustych
-klas \texttt{Class1}; plik \texttt{Cars.API.http} z kompletem żądań.
+Poza wymaganiami zmieniłem też kilka rzeczy. Pola \texttt{FuelType} i \texttt{BodyType} są teraz
+typami wyliczeniowymi, bo przykładowe body z treści zadania przesyła \texttt{"fuelType": 1}.
+API przyjmuje liczbę albo nazwę i zwraca nazwę. W bazie nadal zapisywany jest tekst, więc nowa
+migracja nie była potrzebna. Dodałem reguły na maksymalną długość marki i modelu oraz na
+poprawną wartość typu wyliczeniowego. Wyłączyłem niejawny atrybut \texttt{[Required]} dla pól
+tekstowych, żeby wszystkie błędy pól zgłaszał FluentValidation. Zapytania używają
+\texttt{AsNoTracking()}, a handlery przekazują \texttt{CancellationToken} do bazy. Usunąłem puste
+klasy \texttt{Class1} i uzupełniłem plik \texttt{Cars.API.http} o wszystkie żądania.
 \end{tcolorbox}
 
 %--------------------------------------------------------------------
@@ -131,46 +129,44 @@ klas \texttt{Class1}; plik \texttt{Cars.API.http} z kompletem żądań.
 
 \podrozdzial{2.1. Przepływ żądania i struktura warstw}
 
-\texttt{Postman} $\rightarrow$ \texttt{CarsController} (Cars.API) $\rightarrow$
-\texttt{ISender.Send()} $\rightarrow$ \texttt{ValidationBehavior} $\rightarrow$
-\texttt{Handler} (Cars.Application) $\rightarrow$ \texttt{DataContext} (Cars.Infrastructure)
-$\rightarrow$ SQLite. Błąd walidacji przerywa pipeline przed handlerem, więc niepoprawne
-dane nigdy nie trafiają do bazy.
+{\raggedright Żądanie przechodzi przez \texttt{CarsController} (Cars.API), \texttt{ISender.Send()},
+\texttt{ValidationBehavior}, handler (Cars.Application) i \texttt{DataContext}
+(Cars.Infrastructure) do bazy SQLite. Jeśli walidacja zgłosi błąd, handler się nie wykona,
+więc niepoprawne dane nie trafiają do bazy.\par}
 
 \zrzut[0.55\linewidth]{img/tree.png}{Nowe pliki w warstwach Application i API.}
 
-\podrozdzial{2.2. Cienki kontroler}
+\podrozdzial{2.2. Kontroler}
 
-Kontroler nie zna szczegółów dostępu do danych -- każda akcja tworzy Query/Command
-i przekazuje je do mediatora. \texttt{ISender} jest pobierany z kontenera DI
-we wspólnej klasie bazowej \texttt{BaseApiController}.
+Każda akcja kontrolera tworzy zapytanie albo polecenie i przekazuje je do mediatora.
+\texttt{ISender} pobiera wspólna klasa bazowa \texttt{BaseApiController}.
 
 \zrzut[0.92\linewidth]{img/code_controller.png}{\texttt{CarsController} po refaktoryzacji.}
 
-\podrozdzial{2.3. Query, Command i Handler}
+\podrozdzial{2.3. Zapytania, polecenia i handlery}
 
-Każdy przypadek użycia to jedna klasa grupująca żądanie, (opcjonalnie) jego walidator
-oraz handler. \texttt{Details} rzuca \texttt{NotFoundException}, gdy samochód nie istnieje;
-\texttt{Create} nadaje nowe \texttt{Id} i zapisuje encję.
+Jedna klasa grupuje żądanie, jego walidator (jeśli jest potrzebny) i handler. \texttt{Details}
+rzuca \texttt{NotFoundException}, gdy samochodu nie ma w bazie. \texttt{Create} nadaje nowe
+\texttt{Id} i zapisuje samochód.
 
-\zrzut[0.85\linewidth]{img/code_details.png}{Query \texttt{Details} -- pobranie samochodu po identyfikatorze.}
-\zrzut[0.85\linewidth]{img/code_create.png}{Command \texttt{Create} z walidatorem komendy i handlerem.}
+\zrzut[0.85\linewidth]{img/code_details.png}{Zapytanie \texttt{Details}: pobranie samochodu po identyfikatorze.}
+\zrzut[0.85\linewidth]{img/code_create.png}{Polecenie \texttt{Create} z walidatorem i handlerem.}
 
-\podrozdzial{2.4. Walidacja danych (FluentValidation)}
+\podrozdzial{2.4. Walidacja danych}
 
-Reguły z treści zadania (plus dodatkowe) są zebrane w jednej klasie \texttt{CarValidator},
-używanej przez walidatory komend \texttt{Create} i \texttt{Edit} (\texttt{SetValidator}),
-dzięki czemu klucze błędów mają postać \texttt{Car.Brand}, \texttt{Car.DoorsNumber} itd.
+Reguły z treści zadania i kilka dodatkowych są w jednej klasie \texttt{CarValidator}. Walidatory
+poleceń \texttt{Create} i \texttt{Edit} używają jej przez \texttt{SetValidator}, dlatego klucze
+błędów mają postać \texttt{Car.Brand}, \texttt{Car.DoorsNumber} itd.
 
-\zrzut[0.9\linewidth]{img/code_validator.png}{\texttt{CarValidator} -- reguły poprawności samochodu.}
+\zrzut[0.9\linewidth]{img/code_validator.png}{Klasa \texttt{CarValidator}.}
 
-\podrozdzial{2.5. Walidacja jako pipeline mediatora}
+\podrozdzial{2.5. Walidacja w pipeline mediatora}
 
-\texttt{ValidationBehavior} uruchamia wszystkie walidatory zarejestrowane dla danego
-żądania. Rejestracja MediatR, behaviora i walidatorów odbywa się w jednym miejscu --
-metodzie rozszerzającej \texttt{AddApplication()} wywoływanej w \texttt{Program.cs}.
+\texttt{ValidationBehavior} uruchamia wszystkie walidatory zarejestrowane dla danego żądania.
+MediatR, behavior i walidatory rejestruje metoda \texttt{AddApplication()}, wywoływana
+w \texttt{Program.cs}.
 
-\zrzut[0.9\linewidth]{img/code_behavior.png}{\texttt{ValidationBehavior} -- walidacja przed handlerem.}
+\zrzut[0.9\linewidth]{img/code_behavior.png}{\texttt{ValidationBehavior}: walidacja przed handlerem.}
 \zrzut[0.75\linewidth]{img/code_di.png}{Rejestracja warstwy Application w kontenerze DI.}
 
 \podrozdzial{2.6. Obsługa błędów i kody HTTP}
@@ -181,7 +177,7 @@ metodzie rozszerzającej \texttt{AddApplication()} wywoływanej w \texttt{Progra
 \toprule
 \textbf{Sytuacja} & \textbf{Kod} & \textbf{Gdzie powstaje} \\
 \midrule
-odczyt listy / samochodu & \texttt{200 OK} & \texttt{GetCars}, \texttt{GetCar} \\
+odczyt listy lub samochodu & \texttt{200 OK} & \texttt{GetCars}, \texttt{GetCar} \\
 utworzenie samochodu & \texttt{201 Created} + \texttt{Location} & \texttt{CreatedAtAction} \\
 aktualizacja, usunięcie & \texttt{204 No Content} & \texttt{NoContent()} \\
 błędne dane (\texttt{POST}, \texttt{PUT}) & \texttt{400 Bad Request} & \texttt{ValidationException} \\
@@ -190,21 +186,20 @@ nieistniejące \texttt{id} & \texttt{404 Not Found} & \texttt{NotFoundException}
 \end{tabular}
 \end{center}
 
-\zrzut[0.9\linewidth]{img/code_exception.png}{\texttt{ExceptionHandler} -- mapowanie wyjątków na ProblemDetails.}
+\zrzut[0.9\linewidth]{img/code_exception.png}{\texttt{ExceptionHandler}: zamiana wyjątków na ProblemDetails.}
 
 \podrozdzial{2.7. Testy}
 
-Kolekcja \texttt{postman/Cars API.postman\_collection.json} zawiera wymagane żądania
+Plik \texttt{postman/Cars API.postman\_collection.json} zawiera wymagane żądania
 (\texttt{GET All Cars}, \texttt{GET Car By Id}, \texttt{POST Create Car}, \texttt{PUT Update Car},
-\texttt{DELETE Car}, \texttt{POST Create Car - Validation Error}) oraz dodatkowe przypadki
-błędów (walidacja przy \texttt{PUT}, \texttt{404} dla \texttt{GET}/\texttt{PUT}/\texttt{DELETE}).
-Żądanie \texttt{POST} zapisuje identyfikator nowego samochodu w zmiennej \texttt{\{\{carId\}\}},
-więc całą kolekcję można uruchomić jednym kliknięciem (\emph{Run collection}) lub
-z wiersza poleceń narzędziem Newman (Postman CLI).
+\texttt{DELETE Car}, \texttt{POST Create Car - Validation Error}). Dodałem też błąd walidacji
+przy \texttt{PUT} oraz odpowiedzi 404 dla \texttt{GET}, \texttt{PUT} i \texttt{DELETE}.
+\texttt{POST} zapisuje id nowego samochodu w zmiennej \texttt{\{\{carId\}\}}, więc całą kolekcję
+można uruchomić naraz w Postmanie (Run collection) albo w Newmanie z wiersza poleceń.
 
-\zrzut[0.78\linewidth]{img/test_newman.png}{Uruchomienie kolekcji \texttt{Cars API} -- 10 żądań, 22 asercje, 0 błędów.}
-\zrzut[0.8\linewidth]{img/test_validation.png}{Odpowiedź \texttt{400} dla przykładowego błędnego body z treści zadania.}
-\zrzut[0.85\linewidth]{img/swagger.png}{Swagger UI -- komplet endpointów CRUD oraz schematy \texttt{Car}, \texttt{FuelType}, \texttt{BodyType}.}
+\zrzut[0.78\linewidth]{img/test_newman.png}{Uruchomienie kolekcji \texttt{Cars API}: 10 żądań, 22 asercje, 0 błędów.}
+\zrzut[0.8\linewidth]{img/test_validation.png}{Odpowiedź 400 dla błędnego body z treści zadania.}
+\zrzut[0.85\linewidth]{img/swagger.png}{Swagger UI: endpointy CRUD i schematy \texttt{Car}, \texttt{FuelType}, \texttt{BodyType}.}
 
 \end{tcolorbox}
 

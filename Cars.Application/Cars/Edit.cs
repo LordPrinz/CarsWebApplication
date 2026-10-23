@@ -34,7 +34,7 @@ public class Edit
             var car = await _context.Cars.FindAsync([request.Id], cancellationToken)
                       ?? throw new NotFoundException(nameof(Car), request.Id);
 
-            // Id pochodzi z adresu URL - ewentualne Id w body jest ignorowane.
+            // Id pochodzi z adresu URL. Id przesłane w body jest ignorowane.
             car.Brand = request.Car.Brand;
             car.Model = request.Car.Model;
             car.DoorsNumber = request.Car.DoorsNumber;
