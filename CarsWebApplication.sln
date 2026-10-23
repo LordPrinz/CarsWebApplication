@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cars.API", "Cars.API\Cars.API.csproj", "{CAB3058C-BE08-40A6-A743-CA723579C07F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cars.Application", "Cars.Application\Cars.Application.csproj", "{3C05F79F-D536-4D7A-85EC-3F89E90EB4A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cars.Domain", "Cars.Domain\Cars.Domain.csproj", "{C8960E99-52EF-4D06-A336-1649A37AB64D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Cars.Infrastructure", "Cars.Infrastructure\Cars.Infrastructure.csproj", "{A3667A28-E2CB-448B-9312-9E800F62838B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CAB3058C-BE08-40A6-A743-CA723579C07F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CAB3058C-BE08-40A6-A743-CA723579C07F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CAB3058C-BE08-40A6-A743-CA723579C07F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CAB3058C-BE08-40A6-A743-CA723579C07F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C05F79F-D536-4D7A-85EC-3F89E90EB4A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C05F79F-D536-4D7A-85EC-3F89E90EB4A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C05F79F-D536-4D7A-85EC-3F89E90EB4A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C05F79F-D536-4D7A-85EC-3F89E90EB4A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8960E99-52EF-4D06-A336-1649A37AB64D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8960E99-52EF-4D06-A336-1649A37AB64D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8960E99-52EF-4D06-A336-1649A37AB64D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8960E99-52EF-4D06-A336-1649A37AB64D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3667A28-E2CB-448B-9312-9E800F62838B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3667A28-E2CB-448B-9312-9E800F62838B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3667A28-E2CB-448B-9312-9E800F62838B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3667A28-E2CB-448B-9312-9E800F62838B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

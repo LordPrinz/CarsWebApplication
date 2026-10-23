@@ -1,0 +1,225 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{caption}
+\usepackage{booktabs}
+
+\tcbuselibrary{breakable}
+
+\geometry{left=2cm,right=2cm,top=1.7cm,bottom=1.8cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\definecolor{PSblue}{HTML}{1F5B99}
+\definecolor{PSlight}{HTML}{EAF2F8}
+\definecolor{PSgray}{HTML}{5F6B76}
+
+\hypersetup{colorlinks=true,urlcolor=PSblue,linkcolor=PSblue}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\color{PSgray}Aplikacje webowe i sieciowe -- Politechnika Śląska}
+\renewcommand{\headrulewidth}{0pt}
+
+\captionsetup{font=small,labelfont={bf,color=PSblue},skip=4pt}
+
+\newcommand{\pole}[1]{\textit{#1}}
+\newcommand{\zadanie}{Laboratorium 2 -- Mediator, CRUD i walidacja danych}
+\newcommand{\punkty}{}
+\newcommand{\skladsekcji}{Oskar Płaziński}
+
+% Zrzut ekranu z podpisem (wewnątrz tcolorbox nie można używać środowiska figure)
+\newcommand{\zrzut}[3][\linewidth]{%
+  \par\medskip
+  \begin{center}
+    \includegraphics[width=#1]{#2}
+    \captionof{figure}{#3}
+  \end{center}
+  \medskip}
+
+\newcommand{\podrozdzial}[1]{\par\medskip{\bfseries\color{PSblue}#1}\par}
+
+\begin{document}
+
+\begin{minipage}[c]{0.25\textwidth}
+    \IfFileExists{LogoPSl.jpg}{\includegraphics[width=3.0cm]{LogoPSl.jpg}}{\fbox{\parbox[c][2.7cm][c]{3cm}{\centering Logo PŚ}}}
+\end{minipage}%
+\begin{minipage}[c]{0.75\textwidth}
+    \raggedleft
+    {\Large\bfseries\color{PSblue} APLIKACJE WEBOWE I SIECIOWE}\\[2mm]
+    {\small\color{PSgray}Formatka dokumentacji zadania}
+\end{minipage}
+
+\vspace{2mm}
+{\color{PSblue}\rule{\textwidth}{1.2pt}}
+\vspace{4mm}
+
+\begin{center}
+{\LARGE\bfseries\color{PSblue} Dokumentacja wykonania zadania}\\[1mm]
+{\small\color{PSgray}Szablon do zadań punktowanych realizowanych podczas laboratoriów}
+\end{center}
+
+\vspace{3mm}
+
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{PSblue}\columncolor{PSlight}}p{4.6cm} X}
+Przedmiot & Aplikacje webowe i sieciowe \\
+Kierunek studiów & Informatyka \\
+Forma i poziom studiów & studia stacjonarne I stopnia (inżynierskie), semestr 5 \\
+Prowadzący & dr inż. Rafał Brociek \\
+Skład sekcji / Imię i nazwisko & \skladsekcji \\
+Zadanie & \zadanie \\
+Liczba punktów & \punkty \\
+\end{tabularx}
+\renewcommand{\arraystretch}{1.0}
+
+%--------------------------------------------------------------------
+\section*{\color{PSblue}1. Zakres wykonanego zadania}
+{\small\color{PSgray}\textit{Krótko opisz, co zostało wykonane w ramach zadania. Wskaż najważniejsze elementy rozwiązania i uzyskany rezultat.}}
+
+\begin{tcolorbox}[colback=gray!2,colframe=gray!25,boxrule=0.5pt,arc=1mm,breakable]
+Aplikacja \texttt{CarsWebApplication} (ASP.NET Core, .NET 10, EF Core + SQLite) została
+zrefaktoryzowana tak, aby kontroler \texttt{CarsController} nie korzystał bezpośrednio
+z \texttt{DataContext}. Każda operacja CRUD jest teraz osobnym przypadkiem użycia
+w warstwie \texttt{Cars.Application}, wywoływanym przez mediator (\textbf{MediatR}).
+
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{Zadanie 1 -- mediator.} W katalogu \texttt{Cars.Application/Cars} utworzono klasy
+        \texttt{GetCarList}, \texttt{Details} (Query) oraz \texttt{Create}, \texttt{Edit},
+        \texttt{Delete} (Command) -- każda z własnym \texttt{Handler}. Kontroler dziedziczy
+        po \texttt{BaseApiController} i jedynie wysyła żądania przez \texttt{ISender.Send()}.
+  \item \textbf{Zadanie 2 -- pełny CRUD.} Endpointy \texttt{GET /api/cars},
+        \texttt{GET/PUT/DELETE /api/cars/\{id\}} oraz \texttt{POST /api/cars}.
+  \item \textbf{Zadanie 3 -- walidacja.} Reguły zapisano w \texttt{CarValidator}
+        (\textbf{FluentValidation}), a walidatory komend \texttt{Create}/\texttt{Edit} są
+        uruchamiane automatycznie przez \texttt{ValidationBehavior} -- krok pipeline'u MediatR
+        wykonywany \emph{przed} handlerem.
+  \item \textbf{Zadanie 4 -- obsługa błędów.} Globalny \texttt{ExceptionHandler} mapuje
+        \texttt{ValidationException} na \texttt{400 Bad Request}, a \texttt{NotFoundException}
+        na \texttt{404 Not Found}; odpowiedzi mają ujednolicony format \emph{ProblemDetails}.
+  \item \textbf{Zadanie 5 -- testy.} Kolekcja \texttt{Cars API} (Postman, folder \texttt{Cars})
+        zawiera 10 żądań z automatycznymi asercjami; uruchomiona w Newmanie -- \textbf{22/22 testy zaliczone}.
+\end{itemize}
+
+\textbf{Ulepszenia ponad wymagania:} pola \texttt{FuelType} i \texttt{BodyType} zamieniono na
+enumy (zgodnie z przykładowym body \texttt{"fuelType": 1}) -- API przyjmuje liczbę lub nazwę,
+a zwraca czytelną nazwę, przy czym w bazie zapisywany jest tekst, więc schemat i dane nie
+wymagały migracji; dodatkowe reguły (maks. długość marki/modelu, poprawna wartość enuma);
+wyłączenie niejawnego \texttt{[Required]}, aby wszystkie błędy pól pochodziły z FluentValidation;
+przekazywanie \texttt{CancellationToken} do bazy; \texttt{AsNoTracking()} dla zapytań;
+sortowanie listy; atrybuty \texttt{ProducesResponseType} dla Swaggera; usunięcie pustych
+klas \texttt{Class1}; plik \texttt{Cars.API.http} z kompletem żądań.
+\end{tcolorbox}
+
+%--------------------------------------------------------------------
+\section*{\color{PSblue}2. Dokumentacja rozwiązania}
+{\small\color{PSgray}\textit{W razie potrzeby zamieść kluczowe fragmenty kodu, krótkie objaśnienia, zrzuty ekranu lub inne elementy potwierdzające wykonanie zadania. Nie wklejaj całego kodu źródłowego.}}
+
+\begin{tcolorbox}[colback=gray!2,colframe=gray!25,boxrule=0.5pt,arc=1mm,breakable]
+
+\podrozdzial{2.1. Przepływ żądania i struktura warstw}
+
+\texttt{Postman} $\rightarrow$ \texttt{CarsController} (Cars.API) $\rightarrow$
+\texttt{ISender.Send()} $\rightarrow$ \texttt{ValidationBehavior} $\rightarrow$
+\texttt{Handler} (Cars.Application) $\rightarrow$ \texttt{DataContext} (Cars.Infrastructure)
+$\rightarrow$ SQLite. Błąd walidacji przerywa pipeline przed handlerem, więc niepoprawne
+dane nigdy nie trafiają do bazy.
+
+\zrzut[0.55\linewidth]{img/tree.png}{Nowe pliki w warstwach Application i API.}
+
+\podrozdzial{2.2. Cienki kontroler}
+
+Kontroler nie zna szczegółów dostępu do danych -- każda akcja tworzy Query/Command
+i przekazuje je do mediatora. \texttt{ISender} jest pobierany z kontenera DI
+we wspólnej klasie bazowej \texttt{BaseApiController}.
+
+\zrzut[0.92\linewidth]{img/code_controller.png}{\texttt{CarsController} po refaktoryzacji.}
+
+\podrozdzial{2.3. Query, Command i Handler}
+
+Każdy przypadek użycia to jedna klasa grupująca żądanie, (opcjonalnie) jego walidator
+oraz handler. \texttt{Details} rzuca \texttt{NotFoundException}, gdy samochód nie istnieje;
+\texttt{Create} nadaje nowe \texttt{Id} i zapisuje encję.
+
+\zrzut[0.85\linewidth]{img/code_details.png}{Query \texttt{Details} -- pobranie samochodu po identyfikatorze.}
+\zrzut[0.85\linewidth]{img/code_create.png}{Command \texttt{Create} z walidatorem komendy i handlerem.}
+
+\podrozdzial{2.4. Walidacja danych (FluentValidation)}
+
+Reguły z treści zadania (plus dodatkowe) są zebrane w jednej klasie \texttt{CarValidator},
+używanej przez walidatory komend \texttt{Create} i \texttt{Edit} (\texttt{SetValidator}),
+dzięki czemu klucze błędów mają postać \texttt{Car.Brand}, \texttt{Car.DoorsNumber} itd.
+
+\zrzut[0.9\linewidth]{img/code_validator.png}{\texttt{CarValidator} -- reguły poprawności samochodu.}
+
+\podrozdzial{2.5. Walidacja jako pipeline mediatora}
+
+\texttt{ValidationBehavior} uruchamia wszystkie walidatory zarejestrowane dla danego
+żądania. Rejestracja MediatR, behaviora i walidatorów odbywa się w jednym miejscu --
+metodzie rozszerzającej \texttt{AddApplication()} wywoływanej w \texttt{Program.cs}.
+
+\zrzut[0.9\linewidth]{img/code_behavior.png}{\texttt{ValidationBehavior} -- walidacja przed handlerem.}
+\zrzut[0.75\linewidth]{img/code_di.png}{Rejestracja warstwy Application w kontenerze DI.}
+
+\podrozdzial{2.6. Obsługa błędów i kody HTTP}
+
+\begin{center}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Sytuacja} & \textbf{Kod} & \textbf{Gdzie powstaje} \\
+\midrule
+odczyt listy / samochodu & \texttt{200 OK} & \texttt{GetCars}, \texttt{GetCar} \\
+utworzenie samochodu & \texttt{201 Created} + \texttt{Location} & \texttt{CreatedAtAction} \\
+aktualizacja, usunięcie & \texttt{204 No Content} & \texttt{NoContent()} \\
+błędne dane (\texttt{POST}, \texttt{PUT}) & \texttt{400 Bad Request} & \texttt{ValidationException} \\
+nieistniejące \texttt{id} & \texttt{404 Not Found} & \texttt{NotFoundException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\zrzut[0.9\linewidth]{img/code_exception.png}{\texttt{ExceptionHandler} -- mapowanie wyjątków na ProblemDetails.}
+
+\podrozdzial{2.7. Testy}
+
+Kolekcja \texttt{postman/Cars API.postman\_collection.json} zawiera wymagane żądania
+(\texttt{GET All Cars}, \texttt{GET Car By Id}, \texttt{POST Create Car}, \texttt{PUT Update Car},
+\texttt{DELETE Car}, \texttt{POST Create Car - Validation Error}) oraz dodatkowe przypadki
+błędów (walidacja przy \texttt{PUT}, \texttt{404} dla \texttt{GET}/\texttt{PUT}/\texttt{DELETE}).
+Żądanie \texttt{POST} zapisuje identyfikator nowego samochodu w zmiennej \texttt{\{\{carId\}\}},
+więc całą kolekcję można uruchomić jednym kliknięciem (\emph{Run collection}) lub
+z wiersza poleceń narzędziem Newman (Postman CLI).
+
+\zrzut[0.78\linewidth]{img/test_newman.png}{Uruchomienie kolekcji \texttt{Cars API} -- 10 żądań, 22 asercje, 0 błędów.}
+\zrzut[0.8\linewidth]{img/test_validation.png}{Odpowiedź \texttt{400} dla przykładowego błędnego body z treści zadania.}
+\zrzut[0.85\linewidth]{img/swagger.png}{Swagger UI -- komplet endpointów CRUD oraz schematy \texttt{Car}, \texttt{FuelType}, \texttt{BodyType}.}
+
+\end{tcolorbox}
+
+%--------------------------------------------------------------------
+\section*{\color{PSblue}3. Repozytorium GitHub}
+{\small\color{PSgray}\textit{Podaj bezpośredni link do repozytorium zawierającego rozwiązanie zadania.}}
+
+\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{PSblue}\columncolor{PSlight}}p{2.3cm} X}
+Link: & \url{https://github.com/............................................................} \\
+\end{tabularx}
+
+\vfill
+\begin{flushright}
+{\small\color{PSgray}Data przygotowania: 23.10.2026}
+\end{flushright}
+
+\end{document}

@@ -1,0 +1,19 @@
+bin/
+obj/
+.idea/
+.vs/
+.omc/
+*.user
+
+# Baza SQLite tworzona przez migracje + Seed przy starcie aplikacji
+*.db
+*.db-shm
+*.db-wal
+
+# Pliki pomocnicze LaTeX
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.fls
+docs/**/*.fdb_latexmk
+docs/**/*.synctex.gz

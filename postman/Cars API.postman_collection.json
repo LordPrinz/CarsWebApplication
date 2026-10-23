@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Cars API",
+    "description": "Laboratorium 2 - Mediator, CRUD i walidacja danych. Uruchom wszystkie żądania po kolei (Run collection): POST zapisuje id nowego samochodu w zmiennej {{carId}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5218" },
+    { "key": "carId", "value": "" },
+    { "key": "missingId", "value": "00000000-0000-0000-0000-000000000001" }
+  ],
+  "item": [
+    {
+      "name": "Cars",
+      "item": [
+        {
+          "name": "GET All Cars",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Zwraca tablicę samochodów', () => pm.expect(pm.response.json()).to.be.an('array').that.is.not.empty);"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cars" }
+        },
+        {
+          "name": "POST Create Car",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('201 Created', () => pm.response.to.have.status(201));",
+            "pm.test('Nagłówek Location', () => pm.response.to.have.header('Location'));",
+            "const car = pm.response.json();",
+            "pm.test('Nadano Id', () => pm.expect(car.id).to.be.a('string'));",
+            "pm.collectionVariables.set('carId', car.id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cars",
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"Toyota\",\n  \"model\": \"Corolla\",\n  \"doorsNumber\": 5,\n  \"luggageCapacity\": 470,\n  \"engineCapacity\": 1800,\n  \"fuelType\": 1,\n  \"productionDate\": \"2022-05-10T00:00:00Z\",\n  \"averageFuelConsumption\": 6.4,\n  \"bodyType\": 1\n}" }
+          }
+        },
+        {
+          "name": "GET Car By Id",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('Zwraca utworzony samochód', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('carId')));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/{{carId}}" }
+        },
+        {
+          "name": "PUT Update Car",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cars/{{carId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"Toyota\",\n  \"model\": \"Corolla Touring Sports\",\n  \"doorsNumber\": 5,\n  \"luggageCapacity\": 596,\n  \"engineCapacity\": 1798,\n  \"fuelType\": \"Hybrid\",\n  \"productionDate\": \"2023-03-01T00:00:00Z\",\n  \"averageFuelConsumption\": 4.6,\n  \"bodyType\": \"Combi\"\n}" }
+          }
+        },
+        {
+          "name": "DELETE Car",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('204 No Content', () => pm.response.to.have.status(204));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cars/{{carId}}" }
+        },
+        {
+          "name": "POST Create Car - Validation Error",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+            "const errors = pm.response.json().errors;",
+            "['Car.Brand', 'Car.Model', 'Car.DoorsNumber', 'Car.LuggageCapacity', 'Car.EngineCapacity', 'Car.ProductionDate', 'Car.AverageFuelConsumption']",
+            "  .forEach(k => pm.test('Błąd pola ' + k, () => pm.expect(errors).to.have.property(k)));"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cars",
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"\",\n  \"model\": \"\",\n  \"doorsNumber\": 1,\n  \"luggageCapacity\": -10,\n  \"engineCapacity\": 0,\n  \"fuelType\": 1,\n  \"productionDate\": \"2035-01-01T00:00:00Z\",\n  \"averageFuelConsumption\": -4.5,\n  \"bodyType\": 1\n}" }
+          }
+        },
+        {
+          "name": "PUT Update Car - Validation Error",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+            "pm.test('Błąd liczby drzwi', () => pm.expect(pm.response.json().errors).to.have.property('Car.DoorsNumber'));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cars/{{missingId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"Fiat\",\n  \"model\": \"126p\",\n  \"doorsNumber\": 7,\n  \"luggageCapacity\": 100,\n  \"engineCapacity\": 652,\n  \"fuelType\": 0,\n  \"productionDate\": \"1985-01-01T00:00:00Z\",\n  \"averageFuelConsumption\": 6.0,\n  \"bodyType\": 1\n}" }
+          }
+        },
+        {
+          "name": "GET Car By Id - Not Found",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/cars/{{missingId}}" }
+        },
+        {
+          "name": "PUT Update Car - Not Found",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/cars/{{missingId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"brand\": \"Fiat\",\n  \"model\": \"126p\",\n  \"doorsNumber\": 2,\n  \"luggageCapacity\": 100,\n  \"engineCapacity\": 652,\n  \"fuelType\": 0,\n  \"productionDate\": \"1985-01-01T00:00:00Z\",\n  \"averageFuelConsumption\": 6.0,\n  \"bodyType\": 1\n}" }
+          }
+        },
+        {
+          "name": "DELETE Car - Not Found",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+          ] } }],
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/cars/{{missingId}}" }
+        }
+      ]
+    }
+  ]
+}

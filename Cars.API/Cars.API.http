@@ -1,0 +1,61 @@
+@Cars.API_HostAddress = http://localhost:5218
+@carId = 00000000-0000-0000-0000-000000000001
+
+### GET All Cars
+GET {{Cars.API_HostAddress}}/api/cars
+Accept: application/json
+
+### GET Car By Id
+GET {{Cars.API_HostAddress}}/api/cars/{{carId}}
+Accept: application/json
+
+### POST Create Car
+POST {{Cars.API_HostAddress}}/api/cars
+Content-Type: application/json
+
+{
+  "brand": "Toyota",
+  "model": "Corolla",
+  "doorsNumber": 5,
+  "luggageCapacity": 470,
+  "engineCapacity": 1800,
+  "fuelType": 1,
+  "productionDate": "2022-05-10T00:00:00Z",
+  "averageFuelConsumption": 6.4,
+  "bodyType": 1
+}
+
+### PUT Update Car
+PUT {{Cars.API_HostAddress}}/api/cars/{{carId}}
+Content-Type: application/json
+
+{
+  "brand": "Toyota",
+  "model": "Corolla Touring Sports",
+  "doorsNumber": 5,
+  "luggageCapacity": 596,
+  "engineCapacity": 1798,
+  "fuelType": "Hybrid",
+  "productionDate": "2023-03-01T00:00:00Z",
+  "averageFuelConsumption": 4.6,
+  "bodyType": "Combi"
+}
+
+### DELETE Car
+DELETE {{Cars.API_HostAddress}}/api/cars/{{carId}}
+
+### POST Create Car - Validation Error
+POST {{Cars.API_HostAddress}}/api/cars
+Content-Type: application/json
+
+{
+  "brand": "",
+  "model": "",
+  "doorsNumber": 1,
+  "luggageCapacity": -10,
+  "engineCapacity": 0,
+  "fuelType": 1,
+  "productionDate": "2035-01-01T00:00:00Z",
+  "averageFuelConsumption": -4.5,
+  "bodyType": 1
+}
