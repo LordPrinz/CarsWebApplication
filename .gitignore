@@ -19,3 +19,27 @@ docs/**/*.fdb_latexmk
 docs/**/*.synctex.gz
 
 .DS_Store
+
+# Wgrane zdjęcia samochodów (katalog zostaje w repozytorium dzięki .gitkeep)
+Cars.API/wwwroot/uploads/cars/*
+!Cars.API/wwwroot/uploads/cars/.gitkeep
+
+# Narzędzia AI (nie są częścią projektu)
+.claude/
+**/.claude/
+.omc/
+.playwright-mcp/
+graphify-out/
+.graphifyignore
+CLAUDE.md
+CLAUDE*.md
+AGENTS.md
+skills-lock.json
+**/skills-lock.json
+.cursor/
+.cursorrules
+.aider*
+.codex/
+.gemini/
+.windsurf/
+.mcp.json
