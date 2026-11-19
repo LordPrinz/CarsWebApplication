@@ -56,7 +56,6 @@ a {
   padding: 24px 16px 48px;
 }
 
-/* Menu */
 .navbar {
   display: flex;
   flex-wrap: wrap;
@@ -92,13 +91,11 @@ a {
   color: var(--text);
 }
 
-/* NavLink dodaje klasę "active" do linku bieżącej strony. */
 .navbar nav a.active {
   background: var(--primary);
   color: var(--primary-text);
 }
 
-/* Elementy wspólne */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -174,7 +171,6 @@ a {
   color: var(--danger);
 }
 
-/* Lista */
 .search {
   width: 100%;
   margin-bottom: 16px;
@@ -202,7 +198,6 @@ a {
   gap: 12px;
 }
 
-/* Szczegóły */
 .details {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -220,7 +215,6 @@ a {
   font-weight: 600;
 }
 
-/* Formularz */
 .car-form {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -262,4 +256,72 @@ a {
 
 .home {
   padding: 32px 0;
+}
+
+.favorite.active {
+  background: #fff4cc;
+  border-color: #e0b100;
+  color: #7a5b00;
+}
+
+.favorites-link .badge {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: #e0b100;
+  color: #1a1a1a;
+  font-size: 0.8em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.nav-button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.nav-button:hover {
+  color: var(--text);
+}
+
+.user-info {
+  padding: 6px 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.role-badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-text);
+  font-size: 0.75rem;
+}
+
+.auth-page {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-page .status {
+  margin-bottom: 16px;
 }

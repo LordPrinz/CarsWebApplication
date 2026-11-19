@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import CarListItem from '../components/CarListItem';
 import StatusMessage from '../components/StatusMessage';
 import type { Car } from '../models/car';
-import { carService, errorMessage } from '../services/carService';
+import { carService } from '../services/carService';
+import { errorMessage, isCanceled } from '../services/http';
+import { selectIsAdmin, useAuthStore } from '../store/authStore';
+import { useFavorites, useUiStore } from '../store/uiStore';
 
 export default function CarsPage() {
   const [cars, setCars] = useState<Car[]>([]);
@@ -11,9 +14,12 @@ export default function CarsPage() {
   const [error, setError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Filtr trzymany w adresie (?q=...), więc przetrwa odświeżenie i powrót ze szczegółów.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get('q') ?? '';
+  const searchQuery = useUiStore((state) => state.searchQuery);
+  const onlyFavorites = useUiStore((state) => state.onlyFavorites);
+  const { ids: favoriteIds, remove: removeFavorite } = useFavorites();
+  const isAdmin = useAuthStore(selectIsAdmin);
+  const setSearchQuery = useUiStore((state) => state.setSearchQuery);
+  const setOnlyFavorites = useUiStore((state) => state.setOnlyFavorites);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,7 +28,7 @@ export default function CarsPage() {
       .getAll(controller.signal)
       .then(setCars)
       .catch((err) => {
-        if (!controller.signal.aborted) setError(errorMessage(err));
+        if (!isCanceled(err)) setError(errorMessage(err));
       })
       .finally(() => {
         if (!controller.signal.aborted) setLoading(false);
@@ -32,10 +38,13 @@ export default function CarsPage() {
   }, []);
 
   const filteredCars = useMemo(() => {
-    const phrase = query.trim().toLowerCase();
-    if (!phrase) return cars;
-    return cars.filter((car) => `${car.brand} ${car.model}`.toLowerCase().includes(phrase));
-  }, [cars, query]);
+    const phrase = searchQuery.trim().toLowerCase();
+    return cars.filter(
+      (car) =>
+        (!onlyFavorites || favoriteIds.includes(car.id)) &&
+        (!phrase || `${car.brand} ${car.model}`.toLowerCase().includes(phrase)),
+    );
+  }, [cars, searchQuery, onlyFavorites, favoriteIds]);
 
   async function handleDelete(car: Car) {
     if (!window.confirm(`Czy na pewno usunąć ${car.brand} ${car.model}?`)) return;
@@ -43,16 +52,13 @@ export default function CarsPage() {
     setDeletingId(car.id);
     try {
       await carService.remove(car.id);
+      removeFavorite(car.id);
       setCars((prev) => prev.filter((c) => c.id !== car.id));
     } catch (err) {
       window.alert(`Nie udało się usunąć samochodu. ${errorMessage(err)}`);
     } finally {
       setDeletingId(null);
     }
-  }
-
-  function handleQueryChange(value: string) {
-    setSearchParams(value ? { q: value } : {}, { replace: true });
   }
 
   return (
@@ -67,11 +73,20 @@ export default function CarsPage() {
       <input
         type="search"
         className="search"
-        placeholder="Filtruj po marce lub modelu…"
-        value={query}
-        onChange={(e) => handleQueryChange(e.target.value)}
-        aria-label="Filtruj po marce lub modelu"
+        placeholder="Szukaj po marce lub modelu…"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        aria-label="Szukaj po marce lub modelu"
       />
+
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={onlyFavorites}
+          onChange={(e) => setOnlyFavorites(e.target.checked)}
+        />
+        Tylko ulubione ({favoriteIds.length})
+      </label>
 
       {loading && <StatusMessage type="loading">Ładowanie samochodów…</StatusMessage>}
       {error && <StatusMessage type="error">Nie udało się pobrać listy. {error}</StatusMessage>}
@@ -83,7 +98,7 @@ export default function CarsPage() {
       )}
 
       {!loading && !error && cars.length > 0 && filteredCars.length === 0 && (
-        <StatusMessage type="empty">Brak samochodów pasujących do „{query}”.</StatusMessage>
+        <StatusMessage type="empty">Brak samochodów spełniających wybrane kryteria.</StatusMessage>
       )}
 
       {filteredCars.length > 0 && (
@@ -92,6 +107,7 @@ export default function CarsPage() {
             <CarListItem
               key={car.id}
               car={car}
+              canDelete={isAdmin}
               deleting={deletingId === car.id}
               onDelete={handleDelete}
             />

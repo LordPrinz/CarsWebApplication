@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Car } from '../models/car';
-import { carService, errorMessage } from '../services/carService';
+import { carService } from '../services/carService';
+import { errorMessage, isCanceled } from '../services/http';
 
 interface Result {
   id: string;
@@ -8,9 +9,6 @@ interface Result {
   error: string | null;
 }
 
-// Wspólne pobieranie jednego samochodu dla widoku szczegółów i edycji.
-// Wynik pamięta, dla jakiego id został pobrany, więc "loading" wynika z porównania
-// z aktualnym id i nie trzeba go ustawiać ręcznie przy zmianie adresu.
 export function useCar(id: string | undefined) {
   const [result, setResult] = useState<Result | null>(null);
 
@@ -22,7 +20,7 @@ export function useCar(id: string | undefined) {
       .getById(id, controller.signal)
       .then((car) => setResult({ id, car, error: null }))
       .catch((err) => {
-        if (!controller.signal.aborted) setResult({ id, car: null, error: errorMessage(err) });
+        if (!isCanceled(err)) setResult({ id, car: null, error: errorMessage(err) });
       });
 
     return () => controller.abort();

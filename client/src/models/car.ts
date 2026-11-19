@@ -1,7 +1,26 @@
-// Wartości liczbowe odpowiadają enumom FuelType i BodyType w Cars.Domain,
-// więc w kolejnych laboratoriach klient może przejść na prawdziwe API bez zmian w modelu.
-export const fuelTypes = ['Benzyna', 'Diesel', 'Hybryda', 'Elektryczny', 'LPG'] as const;
-export const bodyTypes = ['Sedan', 'Hatchback', 'Kombi', 'SUV', 'Coupe', 'Kabriolet', 'Van'] as const;
+export const fuelTypeLabels = {
+  Petrol: 'Benzyna',
+  Diesel: 'Diesel',
+  Hybrid: 'Hybryda',
+  Electric: 'Elektryczny',
+  LPG: 'LPG',
+} as const;
+
+export const bodyTypeLabels = {
+  Sedan: 'Sedan',
+  Hatchback: 'Hatchback',
+  Combi: 'Kombi',
+  SUV: 'SUV',
+  Coupe: 'Coupe',
+  Convertible: 'Kabriolet',
+  Van: 'Van',
+} as const;
+
+export type FuelType = keyof typeof fuelTypeLabels;
+export type BodyType = keyof typeof bodyTypeLabels;
+
+export const fuelTypes = Object.keys(fuelTypeLabels) as FuelType[];
+export const bodyTypes = Object.keys(bodyTypeLabels) as BodyType[];
 
 export interface Car {
   id: string;
@@ -10,10 +29,10 @@ export interface Car {
   doorsNumber: number;
   luggageCapacity: number;
   engineCapacity: number;
-  fuelType: number;
+  fuelType: FuelType;
   productionDate: string;
   averageFuelConsumption: number;
-  bodyType: number;
+  bodyType: BodyType;
 }
 
 export type CarFormValues = Omit<Car, 'id'>;
@@ -24,8 +43,8 @@ export const emptyCar: CarFormValues = {
   doorsNumber: 5,
   luggageCapacity: 0,
   engineCapacity: 0,
-  fuelType: 0,
+  fuelType: 'Petrol',
   productionDate: '',
   averageFuelConsumption: 0,
-  bodyType: 0,
+  bodyType: 'Sedan',
 };

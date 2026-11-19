@@ -1,23 +1,23 @@
 # Cars Client
 
-Laboratorium 3: podstawy React + TypeScript + Vite. Dane samochodów udostępnia lokalny `json-server` (`db.json`).
+Laboratorium 4: React + TypeScript + Vite, komunikacja z `Cars.API` przez Axios, stan interfejsu (wyszukiwanie, ulubione) w Zustand.
 
 ## Uruchomienie
 
 ```bash
+dotnet run --project ../Cars.API --launch-profile http   # API na http://localhost:5218
 npm install
-npm start
+npm run dev                                              # klient na http://localhost:5173
 ```
 
-`npm start` uruchamia jednocześnie `json-server` na porcie 3000 i aplikację Vite na http://localhost:5173.
-Można je też uruchomić osobno: `npm run server` i `npm run dev`. Adres API można zmienić zmienną `VITE_API_URL` (patrz `.env.example`).
+Adres API jest w `.env.development` (`VITE_API_URL`, wzór w `.env.example`). Cars.API dopuszcza CORS z `http://localhost:5173` (`Cors:AllowedOrigins`).
 
 ## Widoki
 
 | Ścieżka | Widok |
 | --- | --- |
 | `/` | `HomePage` |
-| `/cars` | lista samochodów z filtrem po marce lub modelu (`?q=`) |
+| `/cars` | lista samochodów z wyszukiwarką i filtrem ulubionych |
 | `/cars/new` | formularz dodawania |
 | `/cars/:id` | szczegóły samochodu |
 | `/cars/:id/edit` | formularz edycji |
@@ -26,7 +26,8 @@ Można je też uruchomić osobno: `npm run server` i `npm run dev`. Adres API mo
 ## Struktura
 
 - `src/models`: typ `Car` i słowniki rodzaju paliwa oraz nadwozia
-- `src/services/carService.ts`: komunikacja HTTP przez `fetch`
+- `src/services/carService.ts`: komunikacja HTTP przez Axios
+- `src/store/uiStore.ts`: magazyn Zustand (wyszukiwanie, filtr, ulubione z `persist`)
 - `src/hooks/useCar.ts`: pobieranie jednego samochodu (szczegóły i edycja)
 - `src/components`: `NavBar`, `CarListItem`, `CarForm`, `StatusMessage`
 - `src/pages`: widoki podpięte pod router (`src/router.tsx`)

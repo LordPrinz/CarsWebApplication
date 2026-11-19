@@ -1,7 +1,15 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react';
-import { bodyTypes, fuelTypes, type CarFormValues } from '../models/car';
+import {
+  bodyTypeLabels,
+  bodyTypes,
+  fuelTypeLabels,
+  fuelTypes,
+  type BodyType,
+  type CarFormValues,
+  type FuelType,
+} from '../models/car';
+import { errorMessage } from '../services/http';
 
-// Pola formularza trzymamy jako tekst, żeby użytkownik mógł wyczyścić pole liczbowe.
 type FormState = Record<keyof CarFormValues, string>;
 type FormErrors = Partial<Record<keyof CarFormValues, string>>;
 
@@ -19,10 +27,10 @@ function toFormState(car: CarFormValues): FormState {
     doorsNumber: String(car.doorsNumber),
     luggageCapacity: String(car.luggageCapacity),
     engineCapacity: String(car.engineCapacity),
-    fuelType: String(car.fuelType),
+    fuelType: car.fuelType,
     productionDate: car.productionDate.slice(0, 10),
     averageFuelConsumption: String(car.averageFuelConsumption),
-    bodyType: String(car.bodyType),
+    bodyType: car.bodyType,
   };
 }
 
@@ -33,14 +41,13 @@ function toCar(form: FormState): CarFormValues {
     doorsNumber: Number(form.doorsNumber),
     luggageCapacity: Number(form.luggageCapacity),
     engineCapacity: Number(form.engineCapacity),
-    fuelType: Number(form.fuelType),
+    fuelType: form.fuelType as FuelType,
     productionDate: form.productionDate,
     averageFuelConsumption: Number(form.averageFuelConsumption),
-    bodyType: Number(form.bodyType),
+    bodyType: form.bodyType as BodyType,
   };
 }
 
-// Te same reguły co w CarValidator po stronie API (laboratorium 2).
 function validate(form: FormState): FormErrors {
   const car = toCar(form);
   const errors: FormErrors = {};
@@ -85,7 +92,7 @@ export default function CarForm({ initialValues, submitLabel, onSubmit, onCancel
     try {
       await onSubmit(toCar(form));
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Nie udało się zapisać samochodu.');
+      setSubmitError(`Nie udało się zapisać samochodu. ${errorMessage(err)}`);
       setSubmitting(false);
     }
   }
@@ -121,9 +128,9 @@ export default function CarForm({ initialValues, submitLabel, onSubmit, onCancel
       <label className="field">
         <span>Rodzaj paliwa</span>
         <select name="fuelType" value={form.fuelType} onChange={handleChange}>
-          {fuelTypes.map((label, value) => (
+          {fuelTypes.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {fuelTypeLabels[value]}
             </option>
           ))}
         </select>
@@ -132,9 +139,9 @@ export default function CarForm({ initialValues, submitLabel, onSubmit, onCancel
       <label className="field">
         <span>Typ nadwozia</span>
         <select name="bodyType" value={form.bodyType} onChange={handleChange}>
-          {bodyTypes.map((label, value) => (
+          {bodyTypes.map((value) => (
             <option key={value} value={value}>
-              {label}
+              {bodyTypeLabels[value]}
             </option>
           ))}
         </select>
