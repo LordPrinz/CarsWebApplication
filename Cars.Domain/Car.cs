@@ -16,4 +16,7 @@ public class Car
 
     public double AverageFuelConsumption { get; set; }
     public BodyType BodyType { get; set; }
+
+    public List<CarImage> Images { get; set; } = [];
+    public List<Equipment> Equipment { get; set; } = [];
 }

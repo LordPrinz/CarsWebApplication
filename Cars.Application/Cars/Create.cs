@@ -7,9 +7,9 @@ namespace Cars.Application.Cars;
 
 public class Create
 {
-    public class Command : IRequest<Car>
+    public class Command : IRequest<CarDto>
     {
-        public required Car Car { get; init; }
+        public required CarRequest Car { get; init; }
     }
 
     public class CommandValidator : AbstractValidator<Command>
@@ -20,21 +20,21 @@ public class Create
         }
     }
 
-    public class Handler : IRequestHandler<Command, Car>
+    public class Handler : IRequestHandler<Command, CarDto>
     {
         private readonly DataContext _context;
 
         public Handler(DataContext context) => _context = context;
 
-        public async Task<Car> Handle(Command request, CancellationToken cancellationToken)
+        public async Task<CarDto> Handle(Command request, CancellationToken cancellationToken)
         {
-            var car = request.Car;
-            car.Id = Guid.NewGuid();
+            var car = new Car { Id = Guid.NewGuid() };
+            request.Car.ApplyTo(car);
 
             _context.Cars.Add(car);
             await _context.SaveChangesAsync(cancellationToken);
 
-            return car;
+            return car.ToDto();
         }
     }
 }

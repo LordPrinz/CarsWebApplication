@@ -1,9 +1,8 @@
-using Cars.Domain;
 using FluentValidation;
 
 namespace Cars.Application.Cars;
 
-public class CarValidator : AbstractValidator<Car>
+public class CarValidator : AbstractValidator<CarRequest>
 {
     public CarValidator()
     {

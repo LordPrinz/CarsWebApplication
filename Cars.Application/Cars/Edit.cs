@@ -11,7 +11,7 @@ public class Edit
     public class Command : IRequest
     {
         public required Guid Id { get; init; }
-        public required Car Car { get; init; }
+        public required CarRequest Car { get; init; }
     }
 
     public class CommandValidator : AbstractValidator<Command>
@@ -35,15 +35,7 @@ public class Edit
                       ?? throw new NotFoundException(nameof(Car), request.Id);
 
             // Id pochodzi z adresu URL. Id przesłane w body jest ignorowane.
-            car.Brand = request.Car.Brand;
-            car.Model = request.Car.Model;
-            car.DoorsNumber = request.Car.DoorsNumber;
-            car.LuggageCapacity = request.Car.LuggageCapacity;
-            car.EngineCapacity = request.Car.EngineCapacity;
-            car.FuelType = request.Car.FuelType;
-            car.ProductionDate = request.Car.ProductionDate;
-            car.AverageFuelConsumption = request.Car.AverageFuelConsumption;
-            car.BodyType = request.Car.BodyType;
+            request.Car.ApplyTo(car);
 
             await _context.SaveChangesAsync(cancellationToken);
         }
