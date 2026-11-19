@@ -43,3 +43,7 @@ skills-lock.json
 .gemini/
 .windsurf/
 .mcp.json
+
+# Dokumentacja i kolekcja Postman tylko lokalnie
+docs/
+postman/
