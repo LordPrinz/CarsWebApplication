@@ -5,7 +5,7 @@ export default function App() {
   return (
     <>
       <NavBar />
-      <main className="container">
+      <main className="container py-4">
         <Outlet />
       </main>
     </>

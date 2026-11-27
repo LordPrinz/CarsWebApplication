@@ -57,7 +57,7 @@ export default function ConfirmEmailPage() {
       {current && !current.error && (
         <>
           <StatusMessage type="loading">Adres e-mail został potwierdzony.</StatusMessage>
-          <Link to="/login" className="button primary">
+          <Link to="/login" className="btn btn-primary">
             Przejdź do logowania
           </Link>
         </>

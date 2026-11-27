@@ -43,27 +43,31 @@ export default function AuthForm({ fields, submitLabel, onSubmit, validate, chil
   }
 
   return (
-    <form className="card auth-form" onSubmit={handleSubmit} noValidate>
+    <form className="card card-body d-grid gap-3" onSubmit={handleSubmit} noValidate>
       {fields.map((field) => (
-        <label className="field" key={field.name}>
-          <span>{field.label}</span>
+        <div key={field.name}>
+          <label className="form-label" htmlFor={`auth-${field.name}`}>
+            {field.label}
+          </label>
           <input
+            id={`auth-${field.name}`}
+            className="form-control"
             name={field.name}
             type={field.type}
             autoComplete={field.autoComplete}
             value={values[field.name]}
             onChange={(e) => setValues((prev) => ({ ...prev, [field.name]: e.target.value }))}
           />
-        </label>
+        </div>
       ))}
 
       {error && (
-        <p className="status status-error" role="alert">
+        <p className="alert alert-danger mb-0" role="alert">
           {error}
         </p>
       )}
 
-      <button type="submit" className="button primary" disabled={submitting}>
+      <button type="submit" className="btn btn-primary" disabled={submitting}>
         {submitting ? 'Proszę czekać…' : submitLabel}
       </button>
       {children}

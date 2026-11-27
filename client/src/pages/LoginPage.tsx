@@ -43,7 +43,7 @@ export default function LoginPage() {
           navigate(from, { replace: true });
         }}
       >
-        <p className="muted">
+        <p className="text-body-secondary">
           <Link to="/forgot-password">Nie pamiętam hasła</Link> · <Link to="/register">Załóż konto</Link>
         </p>
       </AuthForm>

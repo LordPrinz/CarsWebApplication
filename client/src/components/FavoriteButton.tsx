@@ -7,7 +7,7 @@ export default function FavoriteButton({ carId }: { carId: string }) {
   return (
     <button
       type="button"
-      className={`button favorite${isFavorite ? ' active' : ''}`}
+      className={`btn ${isFavorite ? 'btn-warning' : 'btn-outline-warning'}`}
       aria-pressed={isFavorite}
       onClick={() => toggle(carId)}
     >

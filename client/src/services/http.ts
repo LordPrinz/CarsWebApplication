@@ -3,7 +3,9 @@ import { useAuthStore } from '../store/authStore';
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  headers: { 'Content-Type': 'application/json' },
+  // Content-Type celowo nie jest ustawiony globalnie: dla obiektu Axios wyśle JSON,
+  // a dla FormData przeglądarka doda multipart/form-data razem z boundary.
+  headers: { Accept: 'application/json' },
 });
 
 // Każde żądanie do API dostaje aktualny token JWT zalogowanego użytkownika.
@@ -45,8 +47,4 @@ export function errorMessage(err: unknown): string {
     return `Serwer zwrócił błąd ${status}${data?.title ? ` (${data.title})` : ''}.`;
   }
   return err instanceof Error ? err.message : 'Wystąpił nieznany błąd.';
-}
-
-export function isCanceled(err: unknown): boolean {
-  return axios.isCancel(err);
 }

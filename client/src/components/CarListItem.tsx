@@ -11,26 +11,26 @@ interface Props {
 
 export default function CarListItem({ car, canDelete, deleting, onDelete }: Props) {
   return (
-    <li className="card car-item">
+    <li className="card card-body flex-row flex-wrap align-items-center justify-content-between gap-3">
       <div>
-        <h3>
+        <h2 className="h5 mb-1">
           {car.brand} {car.model}
-        </h3>
-        <p className="muted">
+        </h2>
+        <p className="text-body-secondary mb-0">
           {new Date(car.productionDate).getFullYear()} · {fuelTypeLabels[car.fuelType]} ·{' '}
           {bodyTypeLabels[car.bodyType]}
         </p>
       </div>
-      <div className="actions">
+      <div className="d-flex flex-wrap gap-2">
         <FavoriteButton carId={car.id} />
-        <Link to={`/cars/${car.id}`} className="button">
+        <Link to={`/cars/${car.id}`} className="btn btn-outline-secondary">
           Szczegóły
         </Link>
-        <Link to={`/cars/${car.id}/edit`} className="button">
+        <Link to={`/cars/${car.id}/edit`} className="btn btn-outline-secondary">
           Edytuj
         </Link>
         {canDelete && (
-          <button className="button danger" disabled={deleting} onClick={() => onDelete(car)}>
+          <button className="btn btn-outline-danger" disabled={deleting} onClick={() => onDelete(car)}>
             {deleting ? 'Usuwanie…' : 'Usuń'}
           </button>
         )}

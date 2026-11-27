@@ -26,7 +26,7 @@ export default function RegisterPage() {
           navigate('/login', { state: { registered: true } });
         }}
       >
-        <p className="muted">
+        <p className="text-body-secondary">
           Masz już konto? <Link to="/login">Zaloguj się</Link>
         </p>
       </AuthForm>

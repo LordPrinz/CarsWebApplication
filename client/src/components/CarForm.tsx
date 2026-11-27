@@ -1,159 +1,268 @@
-import { useState, type ChangeEvent, type SubmitEvent } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 import {
   bodyTypeLabels,
   bodyTypes,
   fuelTypeLabels,
   fuelTypes,
-  type BodyType,
   type CarFormValues,
-  type FuelType,
 } from '../models/car';
+import { queryKeys } from '../queries/queryKeys';
+import { carService } from '../services/carService';
 import { errorMessage } from '../services/http';
 
-type FormState = Record<keyof CarFormValues, string>;
-type FormErrors = Partial<Record<keyof CarFormValues, string>>;
-
 interface Props {
-  initialValues: CarFormValues;
+  defaultValues: CarFormValues;
   submitLabel: string;
-  onSubmit: (values: CarFormValues) => Promise<void>;
+  isPending: boolean;
+  error: unknown;
+  onSubmit: (values: CarFormValues) => void;
   onCancel: () => void;
 }
 
-function toFormState(car: CarFormValues): FormState {
-  return {
-    brand: car.brand,
-    model: car.model,
-    doorsNumber: String(car.doorsNumber),
-    luggageCapacity: String(car.luggageCapacity),
-    engineCapacity: String(car.engineCapacity),
-    fuelType: car.fuelType,
-    productionDate: car.productionDate.slice(0, 10),
-    averageFuelConsumption: String(car.averageFuelConsumption),
-    bodyType: car.bodyType,
-  };
+// Data lokalna (sv-SE daje format yyyy-MM-dd), żeby po północy nie liczyć jeszcze wczoraj.
+const today = () => new Date().toLocaleDateString('sv-SE');
+
+// Pole z jednym checkboxem zwraca pojedynczy tekst albo false zamiast tablicy.
+function toIdList(value: unknown): string[] {
+  if (Array.isArray(value)) return value;
+  return typeof value === 'string' ? [value] : [];
 }
 
-function toCar(form: FormState): CarFormValues {
-  return {
-    brand: form.brand.trim(),
-    model: form.model.trim(),
-    doorsNumber: Number(form.doorsNumber),
-    luggageCapacity: Number(form.luggageCapacity),
-    engineCapacity: Number(form.engineCapacity),
-    fuelType: form.fuelType as FuelType,
-    productionDate: form.productionDate,
-    averageFuelConsumption: Number(form.averageFuelConsumption),
-    bodyType: form.bodyType as BodyType,
-  };
-}
+/** Wspólny formularz dodawania i edycji samochodu (React Hook Form). */
+export default function CarForm({
+  defaultValues,
+  submitLabel,
+  isPending,
+  error,
+  onSubmit,
+  onCancel,
+}: Props) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<CarFormValues>({ defaultValues });
 
-function validate(form: FormState): FormErrors {
-  const car = toCar(form);
-  const errors: FormErrors = {};
-  const today = new Date().toISOString().slice(0, 10);
+  const {
+    data: equipment = [],
+    isPending: equipmentPending,
+    isError: equipmentError,
+    error: equipmentFetchError,
+  } = useQuery({
+    queryKey: queryKeys.equipment,
+    queryFn: ({ signal }) => carService.getEquipment(signal),
+  });
 
-  if (!car.brand) errors.brand = 'Podaj markę.';
-  if (!car.model) errors.model = 'Podaj model.';
-  if (!Number.isInteger(car.doorsNumber) || car.doorsNumber < 2 || car.doorsNumber > 5)
-    errors.doorsNumber = 'Liczba drzwi musi być od 2 do 5.';
-  if (form.luggageCapacity === '' || car.luggageCapacity < 0)
-    errors.luggageCapacity = 'Pojemność bagażnika nie może być ujemna.';
-  if (!(car.engineCapacity > 0)) errors.engineCapacity = 'Pojemność silnika musi być większa od 0.';
-  if (!car.productionDate) errors.productionDate = 'Podaj datę produkcji.';
-  else if (car.productionDate > today)
-    errors.productionDate = 'Data produkcji nie może być z przyszłości.';
-  if (!(car.averageFuelConsumption > 0))
-    errors.averageFuelConsumption = 'Średnie spalanie musi być większe od 0.';
-
-  return errors;
-}
-
-export default function CarForm({ initialValues, submitLabel, onSubmit, onCancel }: Props) {
-  const [form, setForm] = useState<FormState>(() => toFormState(initialValues));
-  const [errors, setErrors] = useState<FormErrors>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-
-  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: undefined }));
-  }
-
-  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const validationErrors = validate(form);
-    setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
-
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      await onSubmit(toCar(form));
-    } catch (err) {
-      setSubmitError(`Nie udało się zapisać samochodu. ${errorMessage(err)}`);
-      setSubmitting(false);
-    }
-  }
-
-  const field = (name: keyof FormState, label: string, props: Record<string, string> = {}) => (
-    <label className="field">
-      <span>{label}</span>
-      <input
-        name={name}
-        value={form[name]}
-        onChange={handleChange}
-        aria-invalid={Boolean(errors[name])}
-        {...props}
-      />
-      {errors[name] && <small className="field-error">{errors[name]}</small>}
-    </label>
-  );
+  const invalid = (name: keyof CarFormValues) => (errors[name] ? 'form-control is-invalid' : 'form-control');
 
   return (
-    <form className="card car-form" onSubmit={handleSubmit} noValidate>
-      {field('brand', 'Marka')}
-      {field('model', 'Model')}
-      {field('doorsNumber', 'Liczba drzwi', { type: 'number', min: '2', max: '5' })}
-      {field('luggageCapacity', 'Pojemność bagażnika [l]', { type: 'number', min: '0' })}
-      {field('engineCapacity', 'Pojemność silnika [cm³]', { type: 'number', min: '1' })}
-      {field('averageFuelConsumption', 'Średnie spalanie [l/100 km]', {
-        type: 'number',
-        min: '0',
-        step: '0.1',
-      })}
-      {field('productionDate', 'Data produkcji', { type: 'date' })}
+    <form
+      className="card card-body"
+      noValidate
+      onSubmit={handleSubmit((values) =>
+        onSubmit({
+          ...values,
+          brand: values.brand.trim(),
+          model: values.model.trim(),
+          equipmentIds: toIdList(values.equipmentIds),
+        }),
+      )}
+    >
+      {error != null && (
+        <p className="alert alert-danger" role="alert">
+          Nie udało się zapisać samochodu. {errorMessage(error)}
+        </p>
+      )}
 
-      <label className="field">
-        <span>Rodzaj paliwa</span>
-        <select name="fuelType" value={form.fuelType} onChange={handleChange}>
-          {fuelTypes.map((value) => (
-            <option key={value} value={value}>
-              {fuelTypeLabels[value]}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="row g-3">
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="brand">
+            Marka
+          </label>
+          <input
+            id="brand"
+            className={invalid('brand')}
+            {...register('brand', {
+              validate: (v) => v.trim().length >= 2 || 'Marka musi mieć co najmniej 2 znaki.',
+            })}
+          />
+          {errors.brand && <div className="invalid-feedback">{errors.brand.message}</div>}
+        </div>
 
-      <label className="field">
-        <span>Typ nadwozia</span>
-        <select name="bodyType" value={form.bodyType} onChange={handleChange}>
-          {bodyTypes.map((value) => (
-            <option key={value} value={value}>
-              {bodyTypeLabels[value]}
-            </option>
-          ))}
-        </select>
-      </label>
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="model">
+            Model
+          </label>
+          <input
+            id="model"
+            className={invalid('model')}
+            {...register('model', { validate: (v) => v.trim() !== '' || 'Podaj model.' })}
+          />
+          {errors.model && <div className="invalid-feedback">{errors.model.message}</div>}
+        </div>
 
-      {submitError && <p className="status status-error full-width">{submitError}</p>}
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="doorsNumber">
+            Liczba drzwi
+          </label>
+          <input
+            id="doorsNumber"
+            type="number"
+            className={invalid('doorsNumber')}
+            {...register('doorsNumber', {
+              valueAsNumber: true,
+              required: 'Podaj liczbę drzwi.',
+              min: { value: 2, message: 'Minimum 2 drzwi.' },
+              max: { value: 5, message: 'Maksimum 5 drzwi.' },
+              validate: (v) => Number.isInteger(v) || 'Liczba drzwi musi być całkowita.',
+            })}
+          />
+          {errors.doorsNumber && (
+            <div className="invalid-feedback">{errors.doorsNumber.message}</div>
+          )}
+        </div>
 
-      <div className="actions full-width">
-        <button type="submit" className="button primary" disabled={submitting}>
-          {submitting ? 'Zapisywanie…' : submitLabel}
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="luggageCapacity">
+            Pojemność bagażnika [l]
+          </label>
+          <input
+            id="luggageCapacity"
+            type="number"
+            className={invalid('luggageCapacity')}
+            {...register('luggageCapacity', {
+              valueAsNumber: true,
+              required: 'Podaj pojemność bagażnika.',
+              min: { value: 0, message: 'Wartość nie może być ujemna.' },
+              validate: (v) => Number.isInteger(v) || 'Podaj liczbę całkowitą.',
+            })}
+          />
+          {errors.luggageCapacity && (
+            <div className="invalid-feedback">{errors.luggageCapacity.message}</div>
+          )}
+        </div>
+
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="engineCapacity">
+            Pojemność silnika [cm³]
+          </label>
+          <input
+            id="engineCapacity"
+            type="number"
+            className={invalid('engineCapacity')}
+            {...register('engineCapacity', {
+              valueAsNumber: true,
+              required: 'Podaj pojemność silnika.',
+              min: { value: 1, message: 'Wartość musi być dodatnia.' },
+              validate: (v) => Number.isInteger(v) || 'Podaj liczbę całkowitą.',
+            })}
+          />
+          {errors.engineCapacity && (
+            <div className="invalid-feedback">{errors.engineCapacity.message}</div>
+          )}
+        </div>
+
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="averageFuelConsumption">
+            Średnie spalanie [l/100 km]
+          </label>
+          <input
+            id="averageFuelConsumption"
+            type="number"
+            step="0.1"
+            className={invalid('averageFuelConsumption')}
+            {...register('averageFuelConsumption', {
+              valueAsNumber: true,
+              required: 'Podaj średnie spalanie.',
+              min: { value: 0.1, message: 'Wartość musi być dodatnia.' },
+            })}
+          />
+          {errors.averageFuelConsumption && (
+            <div className="invalid-feedback">{errors.averageFuelConsumption.message}</div>
+          )}
+        </div>
+
+        <div className="col-md-6">
+          <label className="form-label" htmlFor="productionDate">
+            Data produkcji
+          </label>
+          <input
+            id="productionDate"
+            type="date"
+            className={invalid('productionDate')}
+            {...register('productionDate', {
+              required: 'Podaj datę produkcji.',
+              validate: (v) => v <= today() || 'Data produkcji nie może być z przyszłości.',
+            })}
+          />
+          {errors.productionDate && (
+            <div className="invalid-feedback">{errors.productionDate.message}</div>
+          )}
+        </div>
+
+        <div className="col-md-3">
+          <label className="form-label" htmlFor="fuelType">
+            Rodzaj paliwa
+          </label>
+          <select id="fuelType" className="form-select" {...register('fuelType')}>
+            {fuelTypes.map((value) => (
+              <option key={value} value={value}>
+                {fuelTypeLabels[value]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="col-md-3">
+          <label className="form-label" htmlFor="bodyType">
+            Typ nadwozia
+          </label>
+          <select id="bodyType" className="form-select" {...register('bodyType')}>
+            {bodyTypes.map((value) => (
+              <option key={value} value={value}>
+                {bodyTypeLabels[value]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <fieldset className="col-12">
+          <legend className="form-label fs-6">Wyposażenie</legend>
+          {equipmentPending && <p className="text-body-secondary">Ładowanie wyposażenia…</p>}
+          {equipmentError && (
+            <p className="text-danger">
+              Nie udało się pobrać wyposażenia. {errorMessage(equipmentFetchError)}
+            </p>
+          )}
+          <div className="row">
+            {equipment.map((item) => (
+              <div className="col-sm-6 col-md-4" key={item.id}>
+                <label className="form-check">
+                  <input
+                    className="form-check-input"
+                    type="checkbox"
+                    value={String(item.id)}
+                    {...register('equipmentIds')}
+                  />
+                  <span className="form-check-label">{item.name}</span>
+                </label>
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div className="d-flex gap-2 mt-4">
+        <button type="submit" className="btn btn-primary" disabled={isPending}>
+          {isPending ? 'Zapisywanie…' : submitLabel}
         </button>
-        <button type="button" className="button" onClick={onCancel} disabled={submitting}>
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          onClick={onCancel}
+          disabled={isPending}
+        >
           Anuluj
         </button>
       </div>

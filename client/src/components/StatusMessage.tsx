@@ -5,9 +5,15 @@ interface Props {
   children: ReactNode;
 }
 
+const classes = {
+  loading: 'alert alert-secondary',
+  error: 'alert alert-danger',
+  empty: 'alert alert-light border',
+};
+
 export default function StatusMessage({ type, children }: Props) {
   return (
-    <p className={`status status-${type}`} role={type === 'error' ? 'alert' : 'status'}>
+    <p className={classes[type]} role={type === 'error' ? 'alert' : 'status'}>
       {children}
     </p>
   );

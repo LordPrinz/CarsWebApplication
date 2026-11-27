@@ -5,7 +5,7 @@ export default function NotFoundPage() {
     <section className="home">
       <h1>404</h1>
       <p>Nie ma takiej strony.</p>
-      <Link to="/" className="button primary">
+      <Link to="/" className="btn btn-primary">
         Wróć na stronę główną
       </Link>
     </section>
