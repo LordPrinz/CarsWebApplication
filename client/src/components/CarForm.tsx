@@ -20,16 +20,13 @@ interface Props {
   onCancel: () => void;
 }
 
-// Data lokalna (sv-SE daje format yyyy-MM-dd), żeby po północy nie liczyć jeszcze wczoraj.
 const today = () => new Date().toLocaleDateString('sv-SE');
 
-// Pole z jednym checkboxem zwraca pojedynczy tekst albo false zamiast tablicy.
 function toIdList(value: unknown): string[] {
   if (Array.isArray(value)) return value;
   return typeof value === 'string' ? [value] : [];
 }
 
-/** Wspólny formularz dodawania i edycji samochodu (React Hook Form). */
 export default function CarForm({
   defaultValues,
   submitLabel,

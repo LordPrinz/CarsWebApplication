@@ -7,7 +7,6 @@ import { queryKeys } from '../queries/queryKeys';
 import { carService } from '../services/carService';
 import { errorMessage } from '../services/http';
 
-// Formularz potrzebuje daty w formacie yyyy-MM-dd i samych identyfikatorów wyposażenia.
 function toFormValues(car: Car): CarFormValues {
   return {
     brand: car.brand,
@@ -42,8 +41,6 @@ export default function CarEditPage() {
 
   const updateMutation = useMutation({
     mutationFn: (values: CarFormValues) => carService.update(id, values),
-    // Także przy błędzie: PUT samochodu mógł się udać, a wyposażenia nie.
-    // Czekamy na świeże dane, żeby szczegóły nie mignęły starą wersją.
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.cars }),
@@ -61,8 +58,6 @@ export default function CarEditPage() {
       </>
     );
 
-  // Formularz powstaje dopiero po pobraniu auta. Klucz zależy od czasu odpowiedzi,
-  // więc świeższe dane z serwera ponownie wypełnią formularz (zamiast reset()).
   return (
     <section>
       <h1>

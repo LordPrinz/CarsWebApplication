@@ -52,10 +52,6 @@ export interface Car {
   images: CarImage[];
 }
 
-/**
- * Dane formularza. Identyfikatory wyposażenia są tekstem, bo tak zwraca je
- * pole wyboru (checkbox); na liczby zamienia je dopiero serwis.
- */
 export type CarFormValues = Omit<Car, 'id' | 'equipment' | 'images'> & {
   equipmentIds: string[];
 };

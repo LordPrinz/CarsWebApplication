@@ -6,8 +6,6 @@ import { errorMessage } from '../services/http';
 
 type Result = { key: string; error: string | null };
 
-// Token potwierdzający jest jednorazowy, a StrictMode uruchamia efekt dwa razy.
-// Wspólna obietnica na link sprawia, że do API trafia tylko jedno żądanie.
 const pending = new Map<string, Promise<string | null>>();
 
 function confirmOnce(userId: string, token: string, key: string): Promise<string | null> {

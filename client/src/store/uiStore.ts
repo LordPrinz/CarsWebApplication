@@ -7,7 +7,6 @@ const NO_FAVORITES: string[] = [];
 interface UiState {
   searchQuery: string;
   onlyFavorites: boolean;
-  // Ulubione są przypisane do identyfikatora użytkownika, więc każdy ma własną listę.
   favoritesByUser: Record<string, string[]>;
   setSearchQuery: (query: string) => void;
   setOnlyFavorites: (value: boolean) => void;
@@ -47,14 +46,12 @@ export const useUiStore = create<UiState>()(
   ),
 );
 
-// Po wylogowaniu lub zmianie użytkownika filtry z poprzedniej sesji nie powinny zostać.
 useAuthStore.subscribe((state, previous) => {
   if (state.user?.id !== previous.user?.id) {
     useUiStore.setState({ searchQuery: '', onlyFavorites: false });
   }
 });
 
-/** Ulubione samochody aktualnie zalogowanego użytkownika. */
 export function useFavorites() {
   const userId = useAuthStore((state) => state.user?.id);
   const ids = useUiStore((state) => (userId ? state.favoritesByUser[userId] : undefined)) ?? NO_FAVORITES;

@@ -16,7 +16,6 @@ interface Props {
   children?: ReactNode;
 }
 
-/** Wspólny formularz dla logowania, rejestracji, odzyskiwania i zmiany hasła. */
 export default function AuthForm({ fields, submitLabel, onSubmit, validate, children }: Props) {
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(fields.map((f) => [f.name, ''])),

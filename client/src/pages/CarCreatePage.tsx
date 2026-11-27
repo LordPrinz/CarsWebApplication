@@ -11,9 +11,7 @@ export default function CarCreatePage() {
 
   const createMutation = useMutation({
     mutationFn: carService.create,
-    // Lista aut w cache jest nieaktualna także wtedy, gdy zapis się nie udał.
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.cars }),
-    // Jeśli nie zapisało się wyposażenie, przechodzimy do edycji, gdzie można je dodać.
     onSuccess: ({ car, equipmentFailed }) =>
       navigate(equipmentFailed ? `/cars/${car.id}/edit` : `/cars/${car.id}`),
   });

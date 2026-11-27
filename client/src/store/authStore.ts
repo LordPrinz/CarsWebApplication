@@ -4,7 +4,6 @@ import type { AuthUser } from '../models/auth';
 
 interface AuthState {
   user: AuthUser | null;
-  // Ustawiane, gdy backend odrzucił token (401), żeby ekran logowania mógł to wyjaśnić.
   sessionExpired: boolean;
   login: (user: AuthUser) => void;
   logout: (expired?: boolean) => void;

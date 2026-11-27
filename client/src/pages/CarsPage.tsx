@@ -13,7 +13,6 @@ import { useFavorites, useUiStore } from '../store/uiStore';
 export default function CarsPage() {
   const queryClient = useQueryClient();
 
-  // Dane serwerowe: TanStack Query odpowiada za dane, ładowanie, błąd i cache.
   const {
     data: cars = [],
     isPending,
@@ -24,7 +23,6 @@ export default function CarsPage() {
     queryFn: ({ signal }) => carService.getAll(signal),
   });
 
-  // Stan klienta: wyszukiwarka, filtr i ulubione zostają w Zustand.
   const searchQuery = useUiStore((state) => state.searchQuery);
   const onlyFavorites = useUiStore((state) => state.onlyFavorites);
   const setSearchQuery = useUiStore((state) => state.setSearchQuery);
@@ -36,7 +34,6 @@ export default function CarsPage() {
     mutationFn: carService.remove,
     onSuccess: (_data, deletedCarId) => {
       removeFavorite(deletedCarId);
-      // Lista w cache jest nieaktualna, więc oznaczamy ją do ponownego pobrania.
       queryClient.invalidateQueries({ queryKey: queryKeys.cars });
     },
   });

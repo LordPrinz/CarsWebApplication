@@ -62,7 +62,6 @@ export default function CarDetailsPage() {
     deleteImageMutation.mutate(imageId);
   }
 
-  // Backend zwraca zdjęcie główne jako pierwsze, ale szukamy go jawnie.
   const mainImage = car.images.find((image) => image.isMain) ?? car.images[0];
   const alt = `${car.brand} ${car.model}`;
 

@@ -7,7 +7,6 @@ import { errorMessage } from '../services/http';
 export default function CarPhotoUpload({ carId }: { carId: string }) {
   const queryClient = useQueryClient();
   const [file, setFile] = useState<File | null>(null);
-  // Zmiana klucza czyści pole pliku po udanym wysłaniu.
   const [inputKey, setInputKey] = useState(0);
 
   const uploadMutation = useMutation({

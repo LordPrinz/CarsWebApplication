@@ -1,7 +1,6 @@
 import type { Car, CarFormValues, CarImage, Equipment } from '../models/car';
 import { http } from './http';
 
-// Wyposażenie nie jest częścią CarRequest: backend ma do niego osobny endpoint.
 function splitValues({ equipmentIds, ...carData }: CarFormValues) {
   return { carData, equipmentIds: equipmentIds.map(Number) };
 }
@@ -15,9 +14,6 @@ export const carService = {
   getEquipment: (signal?: AbortSignal) =>
     http.get<Equipment[]>('/api/equipment', { signal }).then((r) => r.data),
 
-  // Kontrakt API wymaga dwóch żądań: najpierw samochód, potem jego wyposażenie.
-  // Gdy samochód powstał, a wyposażenia nie udało się zapisać, nie rzucamy błędu:
-  // ponowne wysłanie formularza utworzyłoby drugi samochód.
   async create(values: CarFormValues): Promise<{ car: Car; equipmentFailed: boolean }> {
     const { carData, equipmentIds } = splitValues(values);
     const car = await http.post<Car>('/api/cars', carData).then((r) => r.data);
@@ -40,7 +36,6 @@ export const carService = {
   setEquipment: (carId: string, equipmentIds: number[]) =>
     http.put<void>(`/api/cars/${carId}/equipment`, { equipmentIds }).then(() => undefined),
 
-  // Nazwa pola "file" odpowiada parametrowi IFormFile file w kontrolerze.
   uploadImage(carId: string, file: File) {
     const formData = new FormData();
     formData.append('file', file);

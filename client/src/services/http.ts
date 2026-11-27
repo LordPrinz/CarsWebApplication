@@ -3,20 +3,15 @@ import { useAuthStore } from '../store/authStore';
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  // Content-Type celowo nie jest ustawiony globalnie: dla obiektu Axios wyśle JSON,
-  // a dla FormData przeglądarka doda multipart/form-data razem z boundary.
   headers: { Accept: 'application/json' },
 });
 
-// Każde żądanie do API dostaje aktualny token JWT zalogowanego użytkownika.
 http.interceptors.request.use((config) => {
   const token = useAuthStore.getState().user?.token;
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// 401 przy zapisanym tokenie oznacza, że token wygasł lub jest nieprawidłowy.
-// Wylogowanie czyści stan, a chronione trasy same przekierują na /login.
 http.interceptors.response.use(
   (response) => response,
   (error) => {
